@@ -9,7 +9,7 @@ Project-level instructions for Claude Code, loaded at the start of every session
 tickety-boo is a Claude Code plugin (skills + agents, all Markdown, no build step). The repo doubles as a single-plugin marketplace and is public on GitHub under MIT, so everything committed here ships to other people's machines.
 
 - `.claude-plugin/plugin.json` — plugin name, version, metadata. `marketplace.json` — the one-plugin marketplace entry pointing at `./`. The directory listing icon (a 1024 px PNG) also lives in that folder; the portal locks it in on first save, so changing it later does nothing.
-- `skills/<name>/SKILL.md` — seven skills: `kickoff`, `claude-md`, `learnings`, `cleanup`, `sync`, `security`, `distill`. Only `learnings` and `cleanup` are model-invocable; the rest set `disable-model-invocation: true`.
+- `skills/<name>/SKILL.md` — eight skills: `kickoff`, `claude-md`, `learnings`, `cleanup`, `sync`, `security`, `publish`, `distill`. Only `learnings` and `cleanup` are model-invocable; the rest set `disable-model-invocation: true`.
 - `agents/` — `qa-reviewer` and `security-auditor`, limited by a `tools:` allow-list to Read, Grep, Glob, and Bash (no Edit/Write tools; Bash could still write files, so the agent bodies forbid it).
 - `README.md` — user-facing docs; its skills and agents tables describe what is in `skills/` and `agents/`. `PHILOSOPHY.md` — the four-jobs rationale for environments without a filesystem. `LICENSE` — MIT.
 - Structurally surprising: skills are deliberately self-contained. `kickoff` inlines both CLAUDE.md templates (code and `--manuscript`), and `claude-md` restates the same standing rules, so a standing rule lives in two places.
@@ -33,6 +33,7 @@ Fixed locations:
 - Whenever this file changes, `AGENTS.md` must match it: copy it over (`cp CLAUDE.md AGENTS.md`). No symlink in this repo.
 - The repo is public: skills, agents, and docs must not name the author's own paths, agents, or tools. Anything environment-specific is detected at run time, not hard-coded.
 - When a standing rule changes, change it in both `skills/kickoff/SKILL.md` and `skills/claude-md/SKILL.md`, and keep the README tables in step with `skills/` and `agents/`.
+- The security five-minute checklist lives in two places: `skills/security/SKILL.md` and step 4 of `skills/publish/SKILL.md` (plugin skills can't read each other's files). Change both together.
 - Run `claude plugin validate .` before calling a change done; there is no test suite. Bump `version` in `.claude-plugin/plugin.json` for any user-visible change to a skill or agent.
 - Before pushing, grep the tracked files and `git log -p` for absolute home paths, `~/` paths, and personal agent or tool names; examples copied from real projects are where leaks come from.
 

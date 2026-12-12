@@ -19,6 +19,7 @@ All can be invoked as `/tickety-boo:<name>`. `learnings` and `cleanup` may also 
 | `cleanup` | Periodically | Tidies `active/`, checks nothing leaked into root. Asks before deleting. |
 | `sync` | When `AGENTS.md` drifts | Keeps `CLAUDE.md` / `AGENTS.md` (/ `GEMINI.md` with `--gemini`) in agreement. Prefers a symlink; uses a plain copy in a Claude Code plugin repo. |
 | `security` | Before anything goes public | The 80/20 checklist, then hands off to the `security-auditor` agent. `--quick` for checklist only. |
+| `publish` | Before a repo goes public, or before a release | Scans the tree and full git history for secrets, home paths, usernames, emails, organisation names and internal URLs; checks the licence and README; for plugins, checks the version bump, symlinks, icon and `claude plugin validate`; runs the security checklist, `security-auditor` and a prompt-injection review in parallel; builds a history-free branch if history leaks. Never pushes: ends with a go/no-go table and the commands for you to run. |
 | `distill` | After several projects | Turns an `/insights` report or a sweep of lab notes into candidate lines for the global `~/.claude/CLAUDE.md`. Never writes the global file. |
 
 ## Agents
@@ -26,7 +27,7 @@ All can be invoked as `/tickety-boo:<name>`. `learnings` and `cleanup` may also 
 | Agent | Purpose |
 |---|---|
 | `tickety-boo:qa-reviewer` | Fresh-context QA after a dev pass. The template `CLAUDE.md` tells Claude to spawn it before reporting done. Cannot edit files; has shell access to run checks. |
-| `tickety-boo:security-auditor` | Fresh-context security audit. Spawned by `/tickety-boo:security`. Cannot edit files; has shell access to run checks. |
+| `tickety-boo:security-auditor` | Fresh-context security audit. Spawned by `/tickety-boo:security` and `/tickety-boo:publish`. Cannot edit files; has shell access to run checks. |
 
 Both are deliberately given no project history — the agent that built something is biased toward believing it works. Both run on Opus at medium effort; the template allows up to three QA rounds per development pass, so expect the token cost of a few extra Opus calls per feature.
 
@@ -41,12 +42,36 @@ claude plugin marketplace add trishussey-personal/tickety-boo
 claude plugin install tickety-boo@tickety-boo
 ```
 
+## Personalizing `publish`
+
+The skill is generic: it detects your username, email, home path and remotes at run time. Two things it can't detect — which names are private, and how *you* like to publish — come from outside the repo, so the plugin never has to be forked.
+
+**1. Plugin settings.** Run `/plugin configure tickety-boo@tickety-boo` in Claude Code; `claude plugin configure tickety-boo@tickety-boo` in a shell shows the current values. Values are stored in your own user settings, not in any repo:
+
+| Setting | Example | Used for |
+|---|---|---|
+| `licenseOwner` | `Jane Doe` | The name `LICENSE` should carry. Empty: you're asked. |
+| `extraLeakTerms` | `Acme Corp`, `Project Falcon`, `acme.internal` | Employers, clients, code names, internal domains to scan the tree and history for. |
+| `privateRepoHosts` | `git.acme.internal` | Hosts that must never appear in a public repo. |
+
+The skill reads these through `${user_config.…}` substitution, which Claude Code applies only to non-sensitive settings, so none of them is marked `sensitive`. They're names, not credentials; they stay on your machine and the skill never writes them into the repo, and its report shows them only masked (first letter and length).
+
+**2. Your own CLAUDE.md.** If your global or project `CLAUDE.md` has a publishing checklist, `publish` applies it on top of its own steps and adds a row for each item to the go/no-go table. For example, in your global CLAUDE.md:
+
+```markdown
+## Publishing
+
+- Public repos use the GitHub noreply address for every commit.
+- Plugins get a CHANGELOG entry for every version bump.
+- Never publish anything under `drafts/`.
+```
+
 ## The loop
 
 1. `/tickety-boo:kickoff` once (`--manuscript` for writing projects).
 2. Build things. Don't add preferences you haven't earned through friction.
 3. `/tickety-boo:learnings` after each feature.
-4. `/tickety-boo:security` before going public.
+4. `/tickety-boo:publish` before the push that makes a repo public, and before each release after that. It includes everything `/tickety-boo:security` does; run `security` alone for a quicker check mid-build.
 5. Every few projects, `/insights` then `/tickety-boo:distill` to promote what recurs to the global file — and read every line before pasting.
 
 ## What's deliberately not here

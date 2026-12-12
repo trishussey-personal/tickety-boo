@@ -7,8 +7,8 @@
     {
       "name": "tickety-boo",
       "source": "./",
-      "description": "Project setup and upkeep: four-job CLAUDE.md, clean workspace, learnings loop, fresh-context QA and security audits."
+      "description": "Project setup and upkeep: four-job CLAUDE.md, clean workspace, learnings loop, fresh-context QA and security audits, pre-publication checks."
     }
   ],
-  "description": "Project setup and upkeep for Claude Code: four-job CLAUDE.md, clean workspace, learnings loop, fresh-context QA and security audits."
+  "description": "Project setup and upkeep for Claude Code: four-job CLAUDE.md, clean workspace, learnings loop, fresh-context QA and security audits, pre-publication checks."
 }

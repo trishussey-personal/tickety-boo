@@ -1,7 +1,7 @@
 {
   "name": "tickety-boo",
-  "description": "Project setup and upkeep: four-job CLAUDE.md, clean workspace, learnings loop, fresh-context QA and security audits.",
-  "version": "0.5.3",
+  "description": "Project setup and upkeep: four-job CLAUDE.md, clean workspace, learnings loop, fresh-context QA and security audits, pre-publication checks.",
+  "version": "0.6.0",
   "author": {
     "name": "Tris Hussey"
   },
@@ -14,5 +14,27 @@
     "workspace",
     "qa",
     "security"
-  ]
+  ],
+  "userConfig": {
+    "licenseOwner": {
+      "type": "string",
+      "title": "Licence owner",
+      "description": "Name the publish skill expects in LICENSE files. Leave empty to be asked each time.",
+      "default": ""
+    },
+    "extraLeakTerms": {
+      "type": "string",
+      "multiple": true,
+      "title": "Extra leak terms",
+      "description": "Names the publish skill scans for beyond what it detects itself: employers, clients, internal domains, project code names. Not marked sensitive, so the skill can read them; they stay in your user settings, not in any repo.",
+      "default": []
+    },
+    "privateRepoHosts": {
+      "type": "string",
+      "multiple": true,
+      "title": "Private repo hosts",
+      "description": "Git or web hosts that must never appear in a public repo, such as a company Git server.",
+      "default": []
+    }
+  }
 }
