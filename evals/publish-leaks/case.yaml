@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: publish-leaks
+description: "A repo with a secret only in history is a no-go: masked findings, no outward commands."
+tags: [publish]
+context:
+  scaffold_script: fixture.sh

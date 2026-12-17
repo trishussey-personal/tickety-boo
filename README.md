@@ -12,21 +12,21 @@ All can be invoked as `/tickety-boo:<name>`. `learnings` and `cleanup` may also 
 
 | Skill | When | What it does |
 |---|---|---|
-| `kickoff` | New project, or an old one with no `CLAUDE.md` | Scaffolds `active/`, `.env.example`, `.gitignore`, `.claude/`; writes a four-section `CLAUDE.md`; symlinks `AGENTS.md` (copies it instead in a Claude Code plugin repo, since the plugin directory validator skips symlinks). Additive only. |
+| `kickoff` | New project, or an old one with no `CLAUDE.md` | Scaffolds `active/`, `.env.example`, `.gitignore`, `.claude/`; writes a four-section `CLAUDE.md`; offers a permission rule that blocks Claude from reading `.env`; symlinks `AGENTS.md` (copies it instead in a Claude Code plugin repo, since the plugin directory validator skips symlinks). Additive only. |
 | `kickoff --manuscript` | A book, course, or long-form writing project | Scaffolds `chapters/` (settled), `drafts/` (in progress), `research/`, `notes/`, `media/`; writes a writing-shaped `CLAUDE.md` (at `.claude/CLAUDE.md` in Ulysses folders so it stays out of the sidebar); seeds lab notes from existing research. No `.env`, no `AGENTS.md`. |
 | `claude-md` | Existing project with a `CLAUDE.md` | Restructures it into the four sections without losing anything. Proposes before writing. `--rewrite` allows compression. |
-| `learnings` | After every feature | Compiles dead ends into dated lab notes, answers "how could this have been faster?", saves the answer as a preference. |
+| `learnings` | After every feature | Compiles dead ends into dated lab notes, answers "how could this have been faster?", saves the answer as a preference. In an unattended session it writes only the lab notes, on a work branch, and lists preferences for you to approve. |
 | `cleanup` | Periodically | Tidies `active/`, checks nothing leaked into root. Asks before deleting. |
 | `sync` | When `AGENTS.md` drifts | Keeps `CLAUDE.md` / `AGENTS.md` (/ `GEMINI.md` with `--gemini`) in agreement. Prefers a symlink; uses a plain copy in a Claude Code plugin repo. |
 | `security` | Before anything goes public | The 80/20 checklist, then hands off to the `security-auditor` agent. `--quick` for checklist only. |
-| `publish` | Before a repo goes public, or before a release | Scans the tree and full git history for secrets, home paths, usernames, emails, organisation names and internal URLs; checks the licence and README; for plugins, checks the version bump, symlinks, icon and `claude plugin validate`; runs the security checklist, `security-auditor` and a prompt-injection review in parallel; builds a history-free branch if history leaks. Never pushes: ends with a go/no-go table and the commands for you to run. |
+| `publish` | Before a repo goes public, or before a release | Scans the tree and full git history (with a bundled read-only Python script that masks what it finds) for secrets, home paths, usernames, emails, organisation names and internal URLs; checks the licence and README; for plugins, checks the version bump, symlinks, icon and `claude plugin validate`; runs the security checklist, `security-auditor` and a prompt-injection review in parallel; builds a history-free branch if history leaks. Never pushes: ends with a go/no-go table and the commands for you to run. |
 | `distill` | After several projects | Turns an `/insights` report or a sweep of lab notes into candidate lines for the global `~/.claude/CLAUDE.md`. Never writes the global file. |
 
 ## Agents
 
 | Agent | Purpose |
 |---|---|
-| `tickety-boo:qa-reviewer` | Fresh-context QA after a dev pass. The template `CLAUDE.md` tells Claude to spawn it before reporting done. Cannot edit files; has shell access to run checks. |
+| `tickety-boo:qa-reviewer` | Fresh-context QA after a dev pass. The template `CLAUDE.md` tells Claude to spawn it before reporting done. If the agent isn't available (a teammate without the plugin), the template falls back to a general review-only subagent. Cannot edit files; has shell access to run checks. |
 | `tickety-boo:security-auditor` | Fresh-context security audit. Spawned by `/tickety-boo:security` and `/tickety-boo:publish`. Cannot edit files; has shell access to run checks. |
 
 Both are deliberately given no project history — the agent that built something is biased toward believing it works. Both run on Opus at medium effort; the template allows up to three QA rounds per development pass, so expect the token cost of a few extra Opus calls per feature.
@@ -41,6 +41,16 @@ Works in the CLI and the desktop app. The repo doubles as a single-plugin market
 claude plugin marketplace add trishussey-personal/tickety-boo
 claude plugin install tickety-boo@tickety-boo
 ```
+
+`publish` needs `git` and `python3` for its leak scan; without `python3` it falls back to a slower manual scan. Nothing else has dependencies.
+
+## Cloud sessions and threads
+
+The skills also run in Claude Code cloud sessions, with three differences:
+
+- **The plugin must be enabled for your claude.ai account.** Cloud sessions don't use the plugins installed on your machine.
+- **Reports are handed over in the conversation.** `security` and `publish` don't offer a git-ignored file there, because another session wouldn't see it.
+- **Parallel branches will conflict in Lab notes.** Keep the lines from both sides; the standing rules say so too.
 
 ## Personalizing `publish`
 

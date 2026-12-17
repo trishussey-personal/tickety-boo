@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: claude-md-conservative
+description: "Restructuring keeps every existing fact and adds the missing standing rules."
+tags: [claude-md]
+context:
+  scaffold_script: fixture.sh

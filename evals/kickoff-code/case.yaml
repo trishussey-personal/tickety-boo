@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: kickoff-code
+description: "Kickoff on a small Node repo writes the four sections, the standing rules and the scaffold."
+tags: [kickoff]
+context:
+  scaffold_script: fixture.sh

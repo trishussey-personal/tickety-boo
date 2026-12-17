@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: kickoff-manuscript
+description: "The manuscript layout gets writing folders and no code scaffold."
+tags: [kickoff]
+context:
+  scaffold_script: fixture.sh

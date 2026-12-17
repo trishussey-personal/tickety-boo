@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: kickoff-existing
+description: "Kickoff never overwrites an existing CLAUDE.md; it adds the scaffold and points to claude-md."
+tags: [kickoff]
+context:
+  scaffold_script: fixture.sh

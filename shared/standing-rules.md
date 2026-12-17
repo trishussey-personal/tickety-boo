@@ -1,0 +1,7 @@
+- Never write to the project root. Generated files, one-off scripts, and scratch output go in `active/` or a subfolder of it.
+- Run commands yourself rather than handing them back to be pasted. The only exception is a command that needs credentials only the user holds.
+- Never read, print, or echo the contents of `.env`. Refer to secrets by variable name. Never commit `.env`.
+- Before installing a package you have not used in this project before, confirm it exists, is the intended package (not a near-miss name), and has a real history.
+- After finishing any development pass, spawn a fresh QA reviewer with no project context (`tickety-boo:qa-reviewer`; if that agent is not available, a general-purpose subagent told to review only and change nothing) before reporting done. Fix its blockers and should-fix items and re-run it; stop when only nits remain or after three rounds, and report anything still open.
+- When you make a mistake, append one dated line to **Lab notes** below describing what not to try next time, written for a future instance of you. If a merge conflicts there, keep the lines from both sides.
+- Whenever this file changes, `AGENTS.md` must match it (symlink, or re-sync). In a Claude Code plugin repo (`.claude-plugin/plugin.json` exists), keep it a plain copy, not a symlink: the plugin directory validator skips symlinks.

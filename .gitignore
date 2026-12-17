@@ -11,3 +11,7 @@ Thumbs.db
 
 # claude local
 .claude/settings.local.json
+
+# eval output
+evals/results/
+__pycache__/

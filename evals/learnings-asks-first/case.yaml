@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: learnings-asks-first
+description: "With a user present, learnings proposes lines and writes nothing until approved."
+tags: [learnings]
+context:
+  scaffold_script: fixture.sh

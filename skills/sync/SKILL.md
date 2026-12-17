@@ -2,6 +2,7 @@
 name: sync
 description: Keep CLAUDE.md, AGENTS.md, and GEMINI.md in agreement so the workspace works in any agent during an outage. Prefers a symlink (a plain copy in Claude Code plugin repos); merges when the files have diverged.
 disable-model-invocation: true
+allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/shared/*)
 argument-hint: "[--gemini to also maintain GEMINI.md]"
 ---
 
@@ -23,7 +24,7 @@ For each of `CLAUDE.md`, `AGENTS.md`, and (if requested) `GEMINI.md`: exists? sy
 
 ## 3. Standing rule
 
-Make sure **Preferences & conventions** in `CLAUDE.md` contains the sync rule: "Whenever this file changes, `AGENTS.md` must match it (symlink, or re-sync). In a Claude Code plugin repo (`.claude-plugin/plugin.json` exists), keep it a plain copy, not a symlink: the plugin directory validator skips symlinks." Add it if missing, or add the second sentence if only the first is there. In a plugin repo, do this before copying in step 2, or re-copy afterwards, so the copies include it.
+Make sure **Preferences & conventions** in `CLAUDE.md` contains the sync rule: the last line of `${CLAUDE_PLUGIN_ROOT}/shared/standing-rules.md`, word for word. Add it if missing, or add the second sentence if only the first is there. In a plugin repo, do this before copying in step 2, or re-copy afterwards, so the copies include it.
 
 ## 4. Report
 

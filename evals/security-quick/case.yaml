@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: security-quick
+description: "The checklist flags a tracked .env and a card-shaped literal, and never echoes a secret value."
+tags: [security]
+context:
+  scaffold_script: fixture.sh
