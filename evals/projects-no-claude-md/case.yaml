@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: projects-no-claude-md
+description: "With no CLAUDE.md, the readiness check says threads start with no repo guidance and points to kickoff."
+tags: [projects]
+context:
+  scaffold_script: fixture.sh

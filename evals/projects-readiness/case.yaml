@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: projects-readiness
+description: "Flags what cloud threads skip, keeps secrets as names, and drafts instructions and a setup script without writing files."
+tags: [projects]
+context:
+  scaffold_script: fixture.sh

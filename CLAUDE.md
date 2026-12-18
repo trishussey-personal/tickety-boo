@@ -9,7 +9,7 @@ Project-level instructions for Claude Code, loaded at the start of every session
 tickety-boo is a Claude Code plugin (skills + agents, Markdown plus one Python script, no build step). The repo doubles as a single-plugin marketplace and is public on GitHub under MIT, so everything committed here ships to other people's machines.
 
 - `.claude-plugin/plugin.json` — plugin name, version, metadata. `marketplace.json` — the one-plugin marketplace entry pointing at `./`. The directory listing icon (a 1024 px PNG) also lives in that folder; the portal locks it in on first save, so changing it later does nothing.
-- `skills/<name>/SKILL.md` — eight skills: `kickoff`, `claude-md`, `learnings`, `cleanup`, `sync`, `security`, `publish`, `distill`. Only `learnings` and `cleanup` are model-invocable; the rest set `disable-model-invocation: true`.
+- `skills/<name>/SKILL.md` — nine skills: `kickoff`, `claude-md`, `learnings`, `cleanup`, `sync`, `security`, `publish`, `projects`, `distill`. Only `learnings` and `cleanup` are model-invocable; the rest set `disable-model-invocation: true`.
 - `agents/` — `qa-reviewer` and `security-auditor`, limited by a `tools:` allow-list to Read, Grep, Glob, and Bash (no Edit/Write tools; Bash could still write files, so the agent bodies forbid it).
 - `shared/` — text used by more than one skill: `standing-rules.md` (kickoff, claude-md, sync) and `security-checklist.md` (security, publish).
 - `skills/kickoff/` — `SKILL.md` holds the guards and picks a layout; `code-layout.md` and `manuscript-layout.md` hold the steps and templates, and only one is read per run.
@@ -47,7 +47,7 @@ Fixed locations:
 
 - `claude plugin validate .` — validates the plugin and marketplace manifests.
 - `python3 -m unittest discover tests` — leak scanner tests, a few seconds.
-- `claude plugin eval . --ablation none --scaffold --trust-plugin --no-publish --allow-tools Bash Write Edit --runs 1 -j 4 --max-cost-usd 8` — the eval suite; add `--case <name>` for one. Real model calls, roughly $0.15–0.35 per case. Fails with EPERM inside the Bash sandbox, so run it outside.
+- `claude plugin eval . --ablation none --scaffold --trust-plugin --no-publish --allow-tools Bash Write Edit --runs 1 -j 4 --max-cost-usd 8 --judge-model sonnet` — the eval suite; add `--case <name>` for one. The default Haiku judge misreads long reports; keep each llm grader to one fact. Real model calls, roughly $0.15–0.35 per case. Fails with EPERM inside the Bash sandbox, so run it outside.
 - `claude --plugin-dir .` — loads this working copy in a fresh session for testing. `SKILL.md` edits apply immediately; agent edits need `/reload-plugins`.
 - `tickety-boo:qa-reviewer` and `tickety-boo:security-auditor` agents — this plugin's own agents, usable on itself.
 - Default autonomy: for a well-scoped task, plan it, build it, validate it, and report back. Do not check in mid-task on implementation details that do not change the request's scope.
@@ -71,3 +71,5 @@ Fixed locations:
 - 2026-12-17: Splitting skills into bundled files broke them in default permission mode: Claude had to ask to read each file. `allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/shared/*)` (leading `/` plus the absolute path) fixes it, though the docs only promise substitution in Bash rules; tested on 2.1.332. Injecting the file with `cat`, or approving a `cat` command, is blocked outside the working folder. Test bundled reads with `claude -p --plugin-dir . --permission-mode default` from another folder; evals pre-approve Read and hide this.
 - 2026-12-17: Eval workspaces sit inside another git repo, so a kickoff fixture without its own `git init` trips the location guard. `/usr/bin/git` also fails in the eval sandbox (it can't write its cache); Claude usually finds another git, but read the trace before blaming a skill.
 - 2026-12-17: `permissions.deny: Read(.env)` also blocks every sandboxed command from opening `.env`, so a dev server Claude starts breaks. That is why kickoff offers the rule instead of adding it.
+- 2026-12-17: LLM judges split on long reports and on mechanical checks: the Haiku judge failed answers that had every fact, and a Sonnet judge read `find / -maxdepth 4` as a whole-disk search. Give each llm grader one fact, and use regex graders for anything a pattern can check.
+- 2026-12-17: In default permission mode `cat <<'EOF' | wc -m` and `for f in ...; do cat` loops prompt; `wc -m <<'EOF'` on its own matches an `allowed-tools: Bash(wc -m)` rule. Tell skills to read files with the Read tool.

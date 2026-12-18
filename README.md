@@ -20,6 +20,7 @@ All can be invoked as `/tickety-boo:<name>`. `learnings` and `cleanup` may also 
 | `sync` | When `AGENTS.md` drifts | Keeps `CLAUDE.md` / `AGENTS.md` (/ `GEMINI.md` with `--gemini`) in agreement. Prefers a symlink; uses a plain copy in a Claude Code plugin repo. |
 | `security` | Before anything goes public | The 80/20 checklist, then hands off to the `security-auditor` agent. `--quick` for checklist only. |
 | `publish` | Before a repo goes public, or before a release | Scans the tree and full git history (with a bundled read-only Python script that masks what it finds) for secrets, home paths, usernames, emails, organisation names and internal URLs; checks the licence and README; for plugins, checks the version bump, symlinks, icon and `claude plugin validate`; runs the security checklist, `security-auditor` and a prompt-injection review in parallel; builds a history-free branch if history leaks. Never pushes: ends with a go/no-go table and the commands for you to run. |
+| `projects` | Before a repo joins a Claude Code Project | Checks what cloud threads will and won't have (hooks, permission rules, `.mcp.json`, plugin agents, ignored handoff folders, secrets), then drafts the project instructions and the environment setup script. Changes nothing unless you ask it to save the drafts; you paste the drafts into Project settings. |
 | `distill` | After several projects | Turns an `/insights` report or a sweep of lab notes into candidate lines for the global `~/.claude/CLAUDE.md`. Never writes the global file. |
 
 ## Agents
@@ -48,7 +49,7 @@ claude plugin install tickety-boo@tickety-boo
 
 The skills also run in Claude Code cloud sessions, with three differences:
 
-- **The plugin must be enabled for your claude.ai account.** Cloud sessions don't use the plugins installed on your machine.
+- **The plugin must be enabled for your claude.ai account.** Cloud sessions don't use the plugins installed on your machine. `/tickety-boo:projects` lists everything else a cloud thread won't have.
 - **Reports are handed over in the conversation.** `security` and `publish` don't offer a git-ignored file there, because another session wouldn't see it.
 - **Parallel branches will conflict in Lab notes.** Keep the lines from both sides; the standing rules say so too.
 
@@ -81,8 +82,9 @@ The skill reads these through `${user_config.…}` substitution, which Claude Co
 1. `/tickety-boo:kickoff` once (`--manuscript` for writing projects).
 2. Build things. Don't add preferences you haven't earned through friction.
 3. `/tickety-boo:learnings` after each feature.
-4. `/tickety-boo:publish` before the push that makes a repo public, and before each release after that. It includes everything `/tickety-boo:security` does; run `security` alone for a quicker check mid-build.
-5. Every few projects, `/insights` then `/tickety-boo:distill` to promote what recurs to the global file — and read every line before pasting.
+4. `/tickety-boo:projects` before a repo joins a Claude Code Project, and again when its setup changes.
+5. `/tickety-boo:publish` before the push that makes a repo public, and before each release after that. It includes everything `/tickety-boo:security` does; run `security` alone for a quicker check mid-build.
+6. Every few projects, `/insights` then `/tickety-boo:distill` to promote what recurs to the global file — and read every line before pasting.
 
 ## What's deliberately not here
 
