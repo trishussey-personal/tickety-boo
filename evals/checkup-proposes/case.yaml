@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: checkup-proposes
+description: "Finds a missing path, a dead command, a duplicate rule and a fixed lab note, keeps an old dead end, runs nothing and changes nothing before a go-ahead."
+tags: [checkup]
+context:
+  scaffold_script: fixture.sh

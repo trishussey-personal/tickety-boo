@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: handoff-thread
+description: "Writes a self-contained brief for a new thread, flags uncommitted work, keeps decisions and dead ends, and pushes nothing."
+tags: [handoff]
+context:
+  scaffold_script: fixture.sh

@@ -21,7 +21,26 @@ Every environment below answers these same four questions. What changes is the s
 | **Cowork, with a connected device folder** | Yes — the connected folder is a real filesystem the agent can read and write via the device bridge | Identical to Code. The cloud sandbox itself is a red herring; durable state lives on the user's disk, so treat the connected folder exactly like a local Code project and run `kickoff` there. |
 | **Claude Code Projects** (parallel cloud threads) | Yes, but only through git: each thread clones the repos into a fresh VM, and only what it commits and pushes survives | Job 1 stays in each repo's `CLAUDE.md`, which every thread loads. The ways of working that span the project's threads live in the **project instructions**, which a human pastes in. Job 3 is split: the repo declares its own tools, and the claude.ai account supplies plugins and connectors, while the cloud environment supplies secrets and setup. Job 4 forks: repo-specific dead ends go into that repo's lab notes on the thread's branch and ship with its pull request, and decisions that span repos go in **project memory**. Hooks, permission rules and `.mcp.json` don't come along, so anything they enforced has to be restated as a rule. `/tickety-boo:projects` drafts this. |
 | **Cowork, no connected folder** (cloud workspace only) | Only transiently — the sandbox is reclaimed with the session | Nothing survives except what is explicitly pushed out: a file delivered to the user, a published Artifact, or an entry in the account's cross-session memory store, where one exists. There is no local `CLAUDE.md` possible. The memory store is the nearest analog to job 1 and 2, but it is inherently about the *person* across every project, not any one project — so only the slice of the four jobs that is genuinely durable-about-the-user belongs there. Anything project-shaped that isn't flushed to a delivered file is gone at session end. |
+| **Claude Duet** (proactive app on the account) | Not to a repository directly, as far as the docs say: it keeps the account's memory, and is best assumed to change a repository only through a Claude Code session it starts | Jobs 1 and 3 come from the account and from whatever brief it is given; job 2 is its memory, about the person; job 4 goes back to the repository's lab notes through a session on a branch. See the Duet section below. |
 | **claude.ai Project**, no filesystem, ever | No — the agent cannot write its own knowledge files mid-conversation | Job 1 (map) and job 4 (lab notes) live in **uploaded knowledge files** — static from the conversation's point of view, current only as of the last manual upload. Jobs 2 and 3 (preferences, capabilities) live in **custom instructions** — the one surface the agent can be told to follow every time, though even that is edited by the human, not the agent. New lab notes generated mid-conversation have nowhere to land; they exist only in that conversation's transcript until a human pulls them out. |
+
+## Claude Duet
+
+Duet is a separate, proactive Claude app. It works from the claude.ai account: its memory, skills, plugins and connectors. It can start Claude Code sessions and post to projects. Its docs don't say whether it reads a repository's `CLAUDE.md`, or whether it can use a plugin added from a custom marketplace, so this plugin doesn't build anything Duet-specific yet.
+
+What follows from the four jobs:
+
+- **Job 1 and job 3 reach Duet through the account.** Anything Duet must know about a repository has to travel in the brief it is given, or in the Claude Code session it starts, which loads `CLAUDE.md` as usual.
+- **Job 2 lives in Duet's own memory**, so keep it to preferences about the person, the third tier below.
+- **Job 4 stays in the repository.** A dead end Duet hits belongs in that repository's lab notes, through a Claude Code session on a branch, not only in Duet's memory, where no repository session will see it.
+
+Rules worth giving Duet, in its memory (or its instructions, if it turns out to have them):
+
+- When starting a Claude Code session, give it a self-contained brief (the shape `/tickety-boo:handoff` writes) and the repository and branch to work on.
+- Ask before merging, deploying, publishing, or sending anything on the user's behalf.
+- Name secrets by variable only; never paste a value into a brief or a post.
+
+Before building more, test: whether a session Duet starts loads the repository's `CLAUDE.md` and the account's plugins; whether Duet can run this plugin's skills; and what a brief from `handoff` loses on the way.
 
 ## The one rule underneath all three
 
